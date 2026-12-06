@@ -5,8 +5,6 @@ use super::*;
 pub enum Error {
   #[snafu(context(false), display("CSV Error: {}", source))]
   Csv { source: csv::Error },
-  #[snafu(display("Invalid command: {}", cmd))]
-  InvalidCommand { cmd: String },
   #[snafu(context(false), display("IO Error: {}", source))]
   Io { source: io::Error },
   #[snafu(context(false), display("Parse float error: {}", source))]
@@ -19,9 +17,6 @@ pub enum Error {
   Regex { source: regex::Error },
   #[snafu(display("Failed to execute vim startuptime."))]
   StartupTime { source: io::Error },
-  #[snafu(display("`{command}` failed: {status}"))]
-  StartupTimeStatus {
-    command: Command,
-    status: ExitStatus,
-  },
+  #[snafu(display("`{editor}` failed: {status}"))]
+  StartupTimeStatus { editor: Editor, status: ExitStatus },
 }

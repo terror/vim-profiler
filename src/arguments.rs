@@ -9,7 +9,7 @@ pub(crate) struct Arguments {
     long,
     short
   )]
-  command: Command,
+  command: Editor,
   #[arg(help = "Number of plugins to list", long, short = 'n')]
   count: Option<usize>,
   #[arg(help = "Export results to CSV file", long, short)]

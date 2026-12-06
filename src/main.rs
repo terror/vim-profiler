@@ -1,9 +1,9 @@
 use {
   arguments::Arguments,
   charts::{Chart, HorizontalBarView, ScaleBand, ScaleLinear},
-  clap::Parser,
-  command::Command,
+  clap::{Parser, ValueEnum},
   csv::Writer,
+  editor::Editor,
   env_logger::{self},
   error::Error,
   export::{plot, write},
@@ -24,8 +24,7 @@ use {
     num::{self, NonZeroU64},
     path::{Path, PathBuf},
     process,
-    process::{Command as Cmd, ExitStatus, Stdio},
-    str::FromStr,
+    process::{Command, ExitStatus, Stdio},
   },
   tempfile::NamedTempFile,
   utils::repeat,
@@ -33,7 +32,7 @@ use {
 };
 
 mod arguments;
-mod command;
+mod editor;
 mod error;
 mod export;
 mod plugin;
