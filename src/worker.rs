@@ -14,17 +14,13 @@ impl Worker {
   fn command(&self, log: &Path) -> Cmd {
     let mut command = Cmd::new(self.command.to_string());
 
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+
+    if let Some(file) = &self.file {
+      command.arg(file);
+    }
+
     command
-      .stdout(Stdio::piped())
-      .stderr(Stdio::piped())
-      .arg(
-        self
-          .file
-          .as_ref()
-          .unwrap_or(&PathBuf::new())
-          .to_str()
-          .unwrap_or(""),
-      )
       .arg("--startuptime")
       .arg(log)
       .args(["-f", "-c", "qa!"]);
@@ -174,12 +170,21 @@ mod tests {
 
   #[test]
   fn command() {
-    assert_eq!(
-      Worker::new(Command::Vim, 1, false, None)
-        .command(Path::new("foo"))
-        .get_args()
-        .collect::<Vec<&OsStr>>(),
-      ["", "--startuptime", "foo", "-f", "-c", "qa!"],
+    #[track_caller]
+    fn case(file: Option<&str>, expected: &[&str]) {
+      assert_eq!(
+        Worker::new(Command::Vim, 1, false, file.map(PathBuf::from))
+          .command(Path::new("foo"))
+          .get_args()
+          .collect::<Vec<&OsStr>>(),
+        expected,
+      );
+    }
+
+    case(None, &["--startuptime", "foo", "-f", "-c", "qa!"]);
+    case(
+      Some("bar"),
+      &["bar", "--startuptime", "foo", "-f", "-c", "qa!"],
     );
   }
 
