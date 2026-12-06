@@ -1,5 +1,7 @@
 use super::*;
 
+const SYSTEM_DIRECTORIES: [&str; 2] = ["/opt/homebrew", "/usr"];
+
 #[derive(Debug)]
 pub(crate) struct Worker {
   command: Command,
@@ -71,9 +73,10 @@ impl Worker {
       }
 
       if self.sys {
-        let re = RegexBuilder::new(
-          r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing /usr/.+/([^/]+.vim)$",
-        )
+        let re = RegexBuilder::new(&format!(
+          r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing (?:{})/.+/([^/]+.vim)$",
+          SYSTEM_DIRECTORIES.join("|"),
+        ))
         .multi_line(true)
         .crlf(true)
         .build()?;
@@ -106,7 +109,10 @@ impl Worker {
     let mut counts = HashMap::new();
     for capture in re.captures_iter(content) {
       if let Some(directory) = capture.get(1) {
-        if !directory.as_str().starts_with("/usr") {
+        if !SYSTEM_DIRECTORIES
+          .iter()
+          .any(|system| directory.as_str().starts_with(system))
+        {
           *counts.entry(directory.as_str()).or_insert(0) += 1;
         }
       }
@@ -269,5 +275,23 @@ mod tests {
 
     case("\n", "");
     case("\r\n", "\r\n");
+  }
+
+  #[test]
+  fn parse_homebrew() -> Result<()> {
+    assert_eq!(
+      Worker::new(Command::Vim, 1, true, None).parse(concat!(
+        "000.000  000.000  000.001: sourcing /opt/homebrew/share/nvim/runtime/plugin/foo.vim\n",
+        "000.000  000.000  000.002: sourcing /opt/homebrew/share/nvim/runtime/plugin/bar.vim\n",
+        "000.000  000.000  000.003: sourcing /baz/qux/plugin/quux.vim\n",
+      ))?,
+      HashMap::from([
+        ("bar.vim".into(), 0.002),
+        ("foo.vim".into(), 0.001),
+        ("qux".into(), 0.003),
+      ]),
+    );
+
+    Ok(())
   }
 }
