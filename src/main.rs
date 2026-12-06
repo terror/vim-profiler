@@ -7,7 +7,7 @@ use {
   env_logger::{self},
   error::Error,
   export::{plot, write},
-  log::info,
+  log::{LevelFilter, info},
   num_traits::cast::ToPrimitive,
   plugin::Plugin,
   plugins::Plugins,
@@ -17,7 +17,6 @@ use {
   std::{
     collections::HashMap,
     convert::TryFrom,
-    env,
     fmt::{self, Display, Formatter},
     fs,
     io::{self},

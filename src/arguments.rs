@@ -37,12 +37,14 @@ pub(crate) struct Arguments {
 
 impl Arguments {
   pub fn run(self) -> Result<()> {
-    if self.verbose {
-      // SAFETY: This is called at program startup before any other threads are spawned.
-      unsafe { env::set_var("RUST_LOG", "info") };
-    }
-
-    env_logger::init();
+    env_logger::Builder::new()
+      .filter_level(if self.verbose {
+        LevelFilter::Info
+      } else {
+        LevelFilter::Error
+      })
+      .parse_default_env()
+      .init();
     info!("Starting run ...");
 
     let plugins =
