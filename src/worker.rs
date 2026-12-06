@@ -72,9 +72,10 @@ impl Worker {
 
       if self.sys {
         let re = RegexBuilder::new(
-          r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing /usr/.+/([^/]+.vim)\n",
+          r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing /usr/.+/([^/]+.vim)$",
         )
         .multi_line(true)
+        .crlf(true)
         .build()?;
 
         for capture in re.captures_iter(&content) {
@@ -250,5 +251,23 @@ mod tests {
     );
 
     Ok(())
+  }
+
+  #[test]
+  fn parse_system_plugin_line_endings() {
+    #[track_caller]
+    fn case(newline: &str, terminator: &str) {
+      assert_eq!(
+        Worker::new(Command::Vim, 1, true, None)
+          .parse(&format!(
+            "000.000  000.000  000.001: sourcing /foo/bar/plugin/baz.vim{newline}000.000  000.000  000.002: sourcing /usr/share/vim/plugin/qux.vim{terminator}"
+          ))
+          .unwrap(),
+        HashMap::from([("bar".into(), 0.001), ("qux.vim".into(), 0.002)]),
+      );
+    }
+
+    case("\n", "");
+    case("\r\n", "\r\n");
   }
 }
