@@ -31,7 +31,7 @@ echo "Copying release files..."
 
 mkdir dist
 
-cp -r \
+cp -R \
   "$EXECUTABLE" \
   Cargo.lock \
   Cargo.toml \
