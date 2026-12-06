@@ -27,7 +27,7 @@ impl Worker {
       )
       .arg("--startuptime")
       .arg(log)
-      .args(["-f", "-c", "q"]);
+      .args(["-f", "-c", "qa!"]);
 
     command
   }
@@ -179,7 +179,7 @@ mod tests {
         .command(Path::new("foo"))
         .get_args()
         .collect::<Vec<&OsStr>>(),
-      ["", "--startuptime", "foo", "-f", "-c", "q"],
+      ["", "--startuptime", "foo", "-f", "-c", "qa!"],
     );
   }
 
