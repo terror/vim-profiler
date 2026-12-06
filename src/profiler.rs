@@ -1,14 +1,13 @@
 use super::*;
 
-#[derive(Debug)]
-pub(crate) struct Worker {
-  editor: Editor,
-  file: Option<PathBuf>,
-  iter: u64,
-  sys: bool,
+pub(crate) struct Profiler {
+  pub(crate) editor: Editor,
+  pub(crate) file: Option<PathBuf>,
+  pub(crate) iterations: NonZeroU64,
+  pub(crate) system: bool,
 }
 
-impl Worker {
+impl Profiler {
   fn command(&self, log: &Path) -> Command {
     let mut command = Command::new(self.editor.to_string());
 
@@ -26,31 +25,15 @@ impl Worker {
     command
   }
 
-  pub fn new(
-    editor: Editor,
-    iter: u64,
-    sys: bool,
-    file: Option<PathBuf>,
-  ) -> Self {
-    Self {
-      editor,
-      file,
-      iter,
-      sys,
-    }
-  }
-
-  pub fn run(&self) -> Result<Vec<Plugin>> {
-    let mut ret = HashMap::new();
-
+  pub(crate) fn run(&self) -> Result<Profile> {
     info!(
-      "Executing `{} --startuptime` and parsing the log file {} time{}",
-      self.editor,
-      self.iter,
-      if self.iter > 1 { "s" } else { "" }
+      "Running `{} --startuptime` {} time(s)",
+      self.editor, self.iterations,
     );
 
-    for _ in 0..self.iter {
+    let mut times = BTreeMap::<String, Vec<f64>>::new();
+
+    for _ in 0..self.iterations.get() {
       let log = NamedTempFile::new()?;
 
       let status = self
@@ -69,17 +52,12 @@ impl Worker {
       let content =
         fs::read_to_string(log.path()).context(error::ReadLogSnafu)?;
 
-      for (name, time) in StartupLog::parse(&content).plugins(self.sys)? {
-        ret.entry(name).or_insert_with(Vec::new).push(time);
+      for (name, time) in StartupLog::parse(&content).plugins(self.system)? {
+        times.entry(name).or_default().push(time);
       }
     }
 
-    Ok(
-      ret
-        .into_iter()
-        .map(|(name, times)| Plugin::new(name, times))
-        .collect(),
-    )
+    Ok(Profile::new(times))
   }
 }
 
@@ -92,10 +70,15 @@ mod tests {
     #[track_caller]
     fn case(file: Option<&str>, expected: &[&str]) {
       assert_eq!(
-        Worker::new(Editor::Vim, 1, false, file.map(PathBuf::from))
-          .command(Path::new("foo"))
-          .get_args()
-          .collect::<Vec<&OsStr>>(),
+        Profiler {
+          editor: Editor::Vim,
+          file: file.map(PathBuf::from),
+          iterations: NonZeroU64::MIN,
+          system: false,
+        }
+        .command(Path::new("foo"))
+        .get_args()
+        .collect::<Vec<&OsStr>>(),
         expected,
       );
     }

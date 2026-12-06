@@ -4,55 +4,43 @@ use {
   clap::{Parser, ValueEnum},
   csv::Writer,
   editor::Editor,
-  env_logger::{self},
   error::Error,
-  export::{plot, write},
   log::{LevelFilter, info},
   num_traits::cast::ToPrimitive,
   plugin::Plugin,
-  plugins::Plugins,
-  printer::Printer,
+  profile::Profile,
+  profiler::Profiler,
   snafu::{ResultExt, Snafu, ensure},
   startup_log::StartupLog,
   std::{
-    collections::{BTreeMap, HashMap},
-    convert::TryFrom,
+    collections::BTreeMap,
     fmt::{self, Display, Formatter},
-    fs,
-    io::{self},
-    iter,
+    fs, io,
     num::NonZeroU64,
     path::{Path, PathBuf},
-    process,
-    process::{Command, ExitStatus, Stdio},
+    process::{self, Command, ExitStatus, Stdio},
   },
+  summary::Summary,
   tempfile::NamedTempFile,
-  utils::repeat,
-  worker::Worker,
 };
+
+#[cfg(test)]
+use {float_cmp::approx_eq, indoc::indoc};
 
 mod arguments;
 mod editor;
 mod error;
-mod export;
 mod plugin;
-mod plugins;
-mod printer;
+mod profile;
+mod profiler;
 mod startup_log;
-mod utils;
-mod worker;
+mod summary;
 
-pub(crate) type Result<T, E = Error> = std::result::Result<T, E>;
-
-#[cfg(test)]
-pub(crate) use {float_cmp::approx_eq, indoc::indoc};
+type Result<T = (), E = Error> = std::result::Result<T, E>;
 
 fn main() {
-  match Arguments::parse().run() {
-    Ok(()) => {}
-    Err(e) => {
-      eprintln!("{e}");
-      process::exit(1);
-    }
+  if let Err(error) = Arguments::parse().run() {
+    eprintln!("{error}");
+    process::exit(1);
   }
 }
