@@ -22,11 +22,12 @@ use {
     fs,
     io::{self},
     iter, num,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process,
     process::{Command as Cmd, Stdio},
     str::FromStr,
   },
+  tempfile::NamedTempFile,
   utils::repeat,
   worker::Worker,
 };
