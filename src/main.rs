@@ -12,16 +12,16 @@ use {
   plugin::Plugin,
   plugins::Plugins,
   printer::Printer,
-  regex::RegexBuilder,
   snafu::{ResultExt, Snafu, ensure},
+  startup_log::StartupLog,
   std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     convert::TryFrom,
     fmt::{self, Display, Formatter},
     fs,
     io::{self},
     iter,
-    num::{self, NonZeroU64},
+    num::NonZeroU64,
     path::{Path, PathBuf},
     process,
     process::{Command, ExitStatus, Stdio},
@@ -38,13 +38,14 @@ mod export;
 mod plugin;
 mod plugins;
 mod printer;
+mod startup_log;
 mod utils;
 mod worker;
 
 pub(crate) type Result<T, E = Error> = std::result::Result<T, E>;
 
 #[cfg(test)]
-pub(crate) use {float_cmp::approx_eq, textwrap::dedent};
+pub(crate) use {float_cmp::approx_eq, indoc::indoc};
 
 fn main() {
   match Arguments::parse().run() {
