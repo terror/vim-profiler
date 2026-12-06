@@ -9,10 +9,25 @@ pub(crate) struct Worker {
 }
 
 impl Worker {
-  /// Clean up the created `vim.log` file.
-  fn clean() -> Result<()> {
-    fs::remove_file("vim.log").context(error::RemoveLogSnafu)?;
-    Ok(())
+  fn command(&self, log: &Path) -> Cmd {
+    let mut command = Cmd::new(self.command.to_string());
+
+    command
+      .stdout(Stdio::piped())
+      .stderr(Stdio::piped())
+      .arg(
+        self
+          .file
+          .as_ref()
+          .unwrap_or(&PathBuf::new())
+          .to_str()
+          .unwrap_or(""),
+      )
+      .arg("--startuptime")
+      .arg(log)
+      .args(["-f", "-c", "q"]);
+
+    command
   }
 
   pub fn new(
@@ -33,9 +48,7 @@ impl Worker {
   ///
   /// 036.484  000.043  000.043: sourcing /path/to/plugin/file.vim
   ///                   ^^^^^^^                    ^^^^^^
-  pub fn parse(&self) -> Result<HashMap<String, f64>> {
-    let content = fs::read_to_string("vim.log").context(error::ReadLogSnafu)?;
-
+  pub fn parse(&self, content: &str) -> Result<HashMap<String, f64>> {
     // In case the log contains windows-style path separators, they get replaced
     // with unix-style path separators. This saves us from a more complicated regex
     // pattern later on.
@@ -124,36 +137,21 @@ impl Worker {
       if self.iter > 1 { "s" } else { "" }
     );
 
-    let file = self
-      .file
-      .as_ref()
-      .unwrap_or(&PathBuf::new())
-      .to_str()
-      .unwrap_or("")
-      .to_owned();
-
     for _ in 0..self.iter {
-      let mut child = Cmd::new(format!("{}", self.command))
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .arg(&file)
-        .arg("--startuptime")
-        .arg("vim.log")
-        .arg("-f")
-        .arg("-c")
-        .arg("q")
+      let log = NamedTempFile::new()?;
+
+      self
+        .command(log.path())
         .spawn()
-        .context(error::StartupTimeSnafu)?;
+        .context(error::StartupTimeSnafu)?
+        .wait()?;
 
-      child.wait()?;
-
-      let plugins = self.parse()?;
+      let plugins = self
+        .parse(&fs::read_to_string(log.path()).context(error::ReadLogSnafu)?)?;
 
       for (k, v) in &plugins {
         ret.entry(k.to_owned()).or_insert_with(Vec::new).push(*v);
       }
-
-      Self::clean()?;
     }
 
     Ok(
@@ -167,8 +165,18 @@ impl Worker {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
-  use std::io::prelude::*;
+  use {super::*, std::ffi::OsStr};
+
+  #[test]
+  fn command() {
+    assert_eq!(
+      Worker::new(Command::Vim, 1, false, None)
+        .command(Path::new("foo"))
+        .get_args()
+        .collect::<Vec<&OsStr>>(),
+      ["", "--startuptime", "foo", "-f", "-c", "q"],
+    );
+  }
 
   #[test]
   fn plugin_directory() -> Result<()> {
@@ -211,15 +219,12 @@ mod tests {
       ("rust.vim", 0.048),
     ];
 
-    let mut file = fs::File::create("vim.log")?;
-    file.write_all(dedent(content).as_bytes())?;
+    let data =
+      Worker::new(Command::Vim, 1, false, None).parse(&dedent(content))?;
 
-    let data = Worker::new(Command::Vim, 1, false, None).parse()?;
     for (key, value) in cases {
       assert!(approx_eq!(f64, data[key], value, ulps = 2));
     }
-
-    fs::remove_file("vim.log")?;
 
     Ok(())
   }
