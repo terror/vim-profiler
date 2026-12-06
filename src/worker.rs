@@ -4,15 +4,15 @@ const SYSTEM_DIRECTORIES: [&str; 2] = ["/opt/homebrew", "/usr"];
 
 #[derive(Debug)]
 pub(crate) struct Worker {
-  command: Command,
+  editor: Editor,
   file: Option<PathBuf>,
   iter: u64,
   sys: bool,
 }
 
 impl Worker {
-  fn command(&self, log: &Path) -> Cmd {
-    let mut command = Cmd::new(self.command.to_string());
+  fn command(&self, log: &Path) -> Command {
+    let mut command = Command::new(self.editor.to_string());
 
     command.stdout(Stdio::null()).stderr(Stdio::null());
 
@@ -29,13 +29,13 @@ impl Worker {
   }
 
   pub fn new(
-    command: Command,
+    editor: Editor,
     iter: u64,
     sys: bool,
     file: Option<PathBuf>,
   ) -> Self {
     Self {
-      command,
+      editor,
       file,
       iter,
       sys,
@@ -113,7 +113,7 @@ impl Worker {
 
     info!(
       "Executing `{} --startuptime` and parsing the log file {} time{}",
-      self.command,
+      self.editor,
       self.iter,
       if self.iter > 1 { "s" } else { "" }
     );
@@ -129,7 +129,7 @@ impl Worker {
       ensure!(
         status.success(),
         error::StartupTimeStatusSnafu {
-          command: self.command.clone(),
+          editor: self.editor,
           status,
         }
       );
@@ -160,7 +160,7 @@ mod tests {
     #[track_caller]
     fn case(file: Option<&str>, expected: &[&str]) {
       assert_eq!(
-        Worker::new(Command::Vim, 1, false, file.map(PathBuf::from))
+        Worker::new(Editor::Vim, 1, false, file.map(PathBuf::from))
           .command(Path::new("foo"))
           .get_args()
           .collect::<Vec<&OsStr>>(),
@@ -192,7 +192,7 @@ mod tests {
     ];
 
     let data =
-      Worker::new(Command::Vim, 1, false, None).parse(&dedent(content))?;
+      Worker::new(Editor::Vim, 1, false, None).parse(&dedent(content))?;
 
     for (key, value) in cases {
       assert!(approx_eq!(f64, data[key], value, ulps = 2));
@@ -204,7 +204,7 @@ mod tests {
   #[test]
   fn parse_escapes_plugin_directory() -> Result<()> {
     assert_eq!(
-      Worker::new(Command::Vim, 1, false, None).parse(
+      Worker::new(Editor::Vim, 1, false, None).parse(
         "000.000  000.000  000.001: sourcing /foo+bar/baz/plugin/qux.vim"
       )?,
       HashMap::from([("baz".into(), 0.001)]),
@@ -216,7 +216,7 @@ mod tests {
   #[test]
   fn parse_homebrew() -> Result<()> {
     assert_eq!(
-      Worker::new(Command::Vim, 1, true, None).parse(concat!(
+      Worker::new(Editor::Vim, 1, true, None).parse(concat!(
         "000.000  000.000  000.001: sourcing /opt/homebrew/share/nvim/runtime/plugin/foo.vim\n",
         "000.000  000.000  000.002: sourcing /opt/homebrew/share/nvim/runtime/plugin/bar.vim\n",
         "000.000  000.000  000.003: sourcing /baz/qux/plugin/quux.vim\n",
@@ -236,7 +236,7 @@ mod tests {
     #[track_caller]
     fn case(newline: &str, terminator: &str) {
       assert_eq!(
-        Worker::new(Command::Vim, 1, true, None)
+        Worker::new(Editor::Vim, 1, true, None)
           .parse(&format!(
             "000.000  000.000  000.001: sourcing /foo/bar/plugin/baz.vim{newline}000.000  000.000  000.002: sourcing /usr/share/vim/plugin/qux.vim{terminator}"
           ))
@@ -252,7 +252,7 @@ mod tests {
   #[test]
   fn parse_system_plugins() -> Result<()> {
     assert_eq!(
-      Worker::new(Command::Vim, 1, true, None).parse(concat!(
+      Worker::new(Editor::Vim, 1, true, None).parse(concat!(
         "000.000  000.000  000.001: sourcing /foo/bar/plugin/baz.vim\n",
         "000.000  000.000  000.002: sourcing /usr/local/share/vim/plugin/qux.vim\n",
       ))?,
