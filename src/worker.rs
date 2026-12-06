@@ -56,7 +56,8 @@ impl Worker {
 
     if let Some(plugin_directory) = Self::plugin_directory(&content)? {
       let re = RegexBuilder::new(&format!(
-        r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing {plugin_directory}/([^/]+)/",
+        r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing {}/([^/]+)/",
+        regex::escape(&plugin_directory),
       ))
       .multi_line(true)
       .build()?;
@@ -225,6 +226,18 @@ mod tests {
     for (key, value) in cases {
       assert!(approx_eq!(f64, data[key], value, ulps = 2));
     }
+
+    Ok(())
+  }
+
+  #[test]
+  fn parse_escapes_plugin_directory() -> Result<()> {
+    assert_eq!(
+      Worker::new(Command::Vim, 1, false, None).parse(
+        "000.000  000.000  000.001: sourcing /foo+bar/baz/plugin/qux.vim"
+      )?,
+      HashMap::from([("baz".into(), 0.001)]),
+    );
 
     Ok(())
   }
