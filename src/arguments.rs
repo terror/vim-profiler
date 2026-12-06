@@ -1,37 +1,37 @@
 use super::*;
 
 #[derive(Debug, Parser)]
-#[command(name = "vim-profiler", version, about = "A vim profiling tool.")]
+#[command(about = "A vim profiling tool", name = "vim-profiler", version)]
 pub(crate) struct Arguments {
-  #[arg(short, long, default_value = "vim")]
-  /// The command to run, e.g vim or neovim.
+  #[arg(
+    default_value = "vim",
+    help = "Command to run, e.g. vim or neovim",
+    long,
+    short
+  )]
   command: Command,
-  #[arg(short = 'n', long)]
-  /// The number of plugins to list in the output.
+  #[arg(help = "Number of plugins to list", long, short = 'n')]
   count: Option<usize>,
-  #[arg(short, long)]
-  /// Export the results to a CSV file.
+  #[arg(help = "Export results to CSV file", long, short)]
   export: Option<PathBuf>,
-  #[arg(short, long)]
-  /// A file to open
+  #[arg(help = "File to open", long, short)]
   file: Option<PathBuf>,
-  #[arg(short, long, default_value_t = NonZeroU64::MIN)]
-  /// The number of iterations.
+  #[arg(
+    default_value_t = NonZeroU64::MIN,
+    help = "Number of iterations",
+    long,
+    short
+  )]
   iter: NonZeroU64,
-  #[arg(short, long)]
-  /// Plot the data and save it to a SVG file
+  #[arg(help = "Plot results to SVG file", long, short)]
   plot: Option<PathBuf>,
-  #[arg(short = 'x', long)]
-  /// Precision in the output.
+  #[arg(help = "Number of decimal places to display", long, short = 'x')]
   precision: Option<usize>,
-  #[arg(short, long)]
-  /// Display the plugin times in reverse order (fastest first).
+  #[arg(help = "Display fastest plugins first", long, short)]
   reverse: bool,
-  #[arg(short, long)]
-  /// Show system plugins in the output.
+  #[arg(help = "Include system plugins", long, short)]
   sys: bool,
-  #[arg(short, long)]
-  /// Add informative messages during program execution.
+  #[arg(help = "Print informational messages", long, short)]
   verbose: bool,
 }
 

@@ -8,14 +8,12 @@ pub(crate) struct Plugin {
 }
 
 impl Plugin {
-  /// Compute the average plugin start time.
   pub fn average(&self) -> f64 {
     let len = self.times.len();
     self.times.iter().sum::<f64>()
       / f64::from(u32::try_from(len).unwrap_or(u32::MAX))
   }
 
-  /// Compute the standard deviation among all plugin start times.
   pub fn deviation(&self) -> f64 {
     let avg = self.average();
     let len = self.times.len();
@@ -33,12 +31,10 @@ impl Plugin {
     variance.sqrt()
   }
 
-  /// Compute the longest plugin start time
   pub fn max(&self) -> f64 {
     self.times.iter().copied().fold(f64::NAN, f64::max)
   }
 
-  /// Compute the median plugin start time.
   pub fn median(&self) -> f64 {
     let mut values = self.times.clone();
 
@@ -52,7 +48,6 @@ impl Plugin {
     }
   }
 
-  /// Compute the shortest plugin start time
   pub fn min(&self) -> f64 {
     self.times.iter().copied().fold(f64::NAN, f64::min)
   }

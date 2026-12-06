@@ -1,6 +1,5 @@
 use super::*;
 
-/// Repeats the string `s`, `n` times.
 pub(crate) fn repeat(s: &str, n: usize) -> String {
   iter::repeat_n(s, n).collect::<Vec<_>>().join("")
 }
