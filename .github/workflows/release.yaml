@@ -175,7 +175,7 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: >-
         gh release download
-        --repo terror/just-lsp
+        --repo terror/vim-profiler
         --pattern '*'
         --dir release
         ${{ github.ref_name }}
