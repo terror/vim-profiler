@@ -141,11 +141,18 @@ impl Worker {
     for _ in 0..self.iter {
       let log = NamedTempFile::new()?;
 
-      self
+      let status = self
         .command(log.path())
-        .spawn()
-        .context(error::StartupTimeSnafu)?
-        .wait()?;
+        .status()
+        .context(error::StartupTimeSnafu)?;
+
+      ensure!(
+        status.success(),
+        error::StartupTimeStatusSnafu {
+          command: self.command.clone(),
+          status,
+        }
+      );
 
       let plugins = self
         .parse(&fs::read_to_string(log.path()).context(error::ReadLogSnafu)?)?;

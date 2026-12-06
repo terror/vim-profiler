@@ -19,4 +19,9 @@ pub enum Error {
   Regex { source: regex::Error },
   #[snafu(display("Failed to execute vim startuptime."))]
   StartupTime { source: io::Error },
+  #[snafu(display("`{command}` failed: {status}"))]
+  StartupTimeStatus {
+    command: Command,
+    status: ExitStatus,
+  },
 }
