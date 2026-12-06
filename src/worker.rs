@@ -14,7 +14,7 @@ impl Worker {
   fn command(&self, log: &Path) -> Cmd {
     let mut command = Cmd::new(self.command.to_string());
 
-    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    command.stdout(Stdio::null()).stderr(Stdio::null());
 
     if let Some(file) = &self.file {
       command.arg(file);
