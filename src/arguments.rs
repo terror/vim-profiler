@@ -1,7 +1,7 @@
 use super::*;
 
 #[derive(Debug, Parser)]
-#[command(name = "vim-profiler", about = "A vim profiling tool.")]
+#[command(name = "vim-profiler", version, about = "A vim profiling tool.")]
 pub(crate) struct Arguments {
   #[arg(short, long, default_value = "vim")]
   /// The command to run, e.g vim or neovim.
@@ -66,5 +66,20 @@ impl Arguments {
     }
 
     Ok(())
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use {super::*, clap::error::ErrorKind};
+
+  #[test]
+  fn version() {
+    assert_eq!(
+      Arguments::try_parse_from(["vp", "--version"])
+        .unwrap_err()
+        .kind(),
+      ErrorKind::DisplayVersion,
+    );
   }
 }
