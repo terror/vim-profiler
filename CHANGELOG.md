@@ -26,7 +26,6 @@
 
 ### Misc
 
-- Update README ([#61](https://github.com/terror/vim-profiler/pull/61) by [terror](https://github.com/terror))
 - Add `publish` and `readme` recipes ([#58](https://github.com/terror/vim-profiler/pull/58) by [terror](https://github.com/terror))
 - Update release workflow ([#57](https://github.com/terror/vim-profiler/pull/57) by [terror](https://github.com/terror))
 - Add integration tests ([#56](https://github.com/terror/vim-profiler/pull/56) by [terror](https://github.com/terror))
