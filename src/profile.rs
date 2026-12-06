@@ -7,29 +7,7 @@ pub(crate) struct Profile {
 
 impl Profile {
   pub(crate) fn export(&self, path: &Path) -> Result {
-    let mut writer = Writer::from_path(path)?;
-
-    writer.write_record([
-      "Plugin",
-      "Max",
-      "Min",
-      "Median",
-      "Average",
-      "Deviation",
-    ])?;
-
-    for plugin in &self.plugins {
-      writer.write_record([
-        plugin.name.clone(),
-        format!("{:.5}", plugin.max()),
-        format!("{:.5}", plugin.min()),
-        format!("{:.5}", plugin.median()),
-        format!("{:.5}", plugin.average()),
-        format!("{:.5}", plugin.deviation()),
-      ])?;
-    }
-
-    writer.flush()?;
+    self.write_csv(path).context(error::Export { path })?;
 
     info!("Statistics written to `{}`", path.display());
 
@@ -79,7 +57,10 @@ impl Profile {
           .map(|plugin| (plugin.name.clone(), Self::to_f32(plugin.average())))
           .collect::<Vec<(String, f32)>>(),
       )
-      .unwrap();
+      .map_err(|message| Error::Plot {
+        message,
+        path: path.into(),
+      })?;
 
     Chart::new()
       .set_width(width)
@@ -92,7 +73,10 @@ impl Profile {
       .add_axis_left(&y)
       .add_bottom_axis_label("Time")
       .save(path)
-      .unwrap();
+      .map_err(|message| Error::Plot {
+        message,
+        path: path.into(),
+      })?;
 
     info!("Plot saved to `{}`", path.display());
 
@@ -118,6 +102,34 @@ impl Profile {
   #[allow(clippy::cast_possible_truncation)]
   fn to_f32(value: f64) -> f32 {
     value as f32
+  }
+
+  fn write_csv(&self, path: &Path) -> csv::Result<()> {
+    let mut writer = Writer::from_path(path)?;
+
+    writer.write_record([
+      "Plugin",
+      "Max",
+      "Min",
+      "Median",
+      "Average",
+      "Deviation",
+    ])?;
+
+    for plugin in &self.plugins {
+      writer.write_record([
+        plugin.name.clone(),
+        format!("{:.5}", plugin.max()),
+        format!("{:.5}", plugin.min()),
+        format!("{:.5}", plugin.median()),
+        format!("{:.5}", plugin.average()),
+        format!("{:.5}", plugin.deviation()),
+      ])?;
+    }
+
+    writer.flush()?;
+
+    Ok(())
   }
 }
 

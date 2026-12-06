@@ -9,7 +9,7 @@ use {
   plugin::Plugin,
   profile::Profile,
   profiler::Profiler,
-  snafu::{ResultExt, Snafu, ensure},
+  snafu::{ErrorCompat, OptionExt, ResultExt, Snafu, ensure},
   startup_log::StartupLog,
   std::{
     collections::BTreeMap,
@@ -17,7 +17,7 @@ use {
     fs, io,
     num::NonZeroU64,
     path::{Path, PathBuf},
-    process::{self, Command, ExitStatus, Stdio},
+    process::{Command, ExitCode, ExitStatus, Stdio},
   },
   summary::Summary,
   tempfile::NamedTempFile,
@@ -37,9 +37,21 @@ mod summary;
 
 type Result<T = (), E = Error> = std::result::Result<T, E>;
 
-fn main() {
-  if let Err(error) = Arguments::parse().run() {
-    eprintln!("{error}");
-    process::exit(1);
+fn main() -> ExitCode {
+  let Err(error) = Arguments::parse().run() else {
+    return ExitCode::SUCCESS;
+  };
+
+  eprintln!("error: {error}");
+
+  for (i, cause) in error.iter_chain().skip(1).enumerate() {
+    if i == 0 {
+      eprintln!();
+      eprintln!("because:");
+    }
+
+    eprintln!("- {cause}");
   }
+
+  ExitCode::FAILURE
 }

@@ -34,23 +34,26 @@ impl Profiler {
     let mut times = BTreeMap::<String, Vec<f64>>::new();
 
     for _ in 0..self.iterations.get() {
-      let log = NamedTempFile::new()?;
+      let log = NamedTempFile::new().context(error::StartupLogCreate)?;
 
-      let status = self
-        .command(log.path())
-        .status()
-        .context(error::StartupTimeSnafu)?;
+      let status =
+        self
+          .command(log.path())
+          .status()
+          .context(error::EditorInvoke {
+            editor: self.editor,
+          })?;
 
       ensure!(
         status.success(),
-        error::StartupTimeStatusSnafu {
+        error::EditorStatus {
           editor: self.editor,
           status,
         }
       );
 
-      let content =
-        fs::read_to_string(log.path()).context(error::ReadLogSnafu)?;
+      let content = fs::read_to_string(log.path())
+        .context(error::StartupLogRead { path: log.path() })?;
 
       for (name, time) in StartupLog::parse(&content).plugins(self.system)? {
         times.entry(name).or_default().push(time);

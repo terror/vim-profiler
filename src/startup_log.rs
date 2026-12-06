@@ -78,7 +78,7 @@ impl StartupLog {
   }
 
   pub(crate) fn plugins(&self, system: bool) -> Result<BTreeMap<String, f64>> {
-    let directory = self.plugin_directory().ok_or(Error::PluginDirectory)?;
+    let directory = self.plugin_directory().context(error::PluginDirectory)?;
 
     let mut plugins = BTreeMap::<String, f64>::new();
 
