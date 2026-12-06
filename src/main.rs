@@ -13,7 +13,7 @@ use {
   plugins::Plugins,
   printer::Printer,
   regex::RegexBuilder,
-  snafu::{ResultExt, Snafu},
+  snafu::{ensure, ResultExt, Snafu},
   std::{
     collections::HashMap,
     convert::TryFrom,
@@ -24,7 +24,7 @@ use {
     iter, num,
     path::{Path, PathBuf},
     process,
-    process::{Command as Cmd, Stdio},
+    process::{Command as Cmd, ExitStatus, Stdio},
     str::FromStr,
   },
   tempfile::NamedTempFile,
