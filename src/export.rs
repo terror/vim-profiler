@@ -1,35 +1,5 @@
 use super::*;
 
-pub(crate) fn write(path: PathBuf, plugins: &[Plugin]) -> Result<(), Error> {
-  let mut writer = Writer::from_path(path.clone())?;
-
-  writer.write_record([
-    "Plugin",
-    "Max",
-    "Min",
-    "Median",
-    "Average",
-    "Deviation",
-  ])?;
-
-  for plugin in plugins {
-    writer.write_record(&[
-      plugin.name.clone(),
-      format!("{:.5}", plugin.max()),
-      format!("{:.5}", plugin.min()),
-      format!("{:.5}", plugin.median()),
-      format!("{:.5}", plugin.average()),
-      format!("{:.5}", plugin.deviation()),
-    ])?;
-  }
-
-  writer.flush()?;
-
-  info!("Statistics written to `{}`", path.display());
-
-  Ok(())
-}
-
 pub(crate) fn plot(path: PathBuf, plugins: &[Plugin]) -> Result<(), Error> {
   let plugins = plugins.to_vec();
 
@@ -76,6 +46,36 @@ pub(crate) fn plot(path: PathBuf, plugins: &[Plugin]) -> Result<(), Error> {
     .unwrap();
 
   info!("Plot saved to `{}`", path.display());
+
+  Ok(())
+}
+
+pub(crate) fn write(path: PathBuf, plugins: &[Plugin]) -> Result<(), Error> {
+  let mut writer = Writer::from_path(path.clone())?;
+
+  writer.write_record([
+    "Plugin",
+    "Max",
+    "Min",
+    "Median",
+    "Average",
+    "Deviation",
+  ])?;
+
+  for plugin in plugins {
+    writer.write_record(&[
+      plugin.name.clone(),
+      format!("{:.5}", plugin.max()),
+      format!("{:.5}", plugin.min()),
+      format!("{:.5}", plugin.median()),
+      format!("{:.5}", plugin.average()),
+      format!("{:.5}", plugin.deviation()),
+    ])?;
+  }
+
+  writer.flush()?;
+
+  info!("Statistics written to `{}`", path.display());
 
   Ok(())
 }

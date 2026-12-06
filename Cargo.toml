@@ -3,9 +3,8 @@ name = "vim-profiler"
 version = "0.0.4"
 description = "A vim profiling tool"
 authors = ["Liam <liam@scalzulli.com>"]
-edition = "2018"
+edition = "2024"
 license = "CC0-1.0"
-homepage = "https://github.com/terror/vim-profiler"
 repository = "https://github.com/terror/vim-profiler"
 categories = ["command-line-utilities"]
 keywords = ["command-line", "profiling", "vim", "utility"]
@@ -31,7 +30,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
-arbitrary-source-item-ordering = "deny"
+arbitrary_source_item_ordering = "deny"
 enum_glob_use = "allow"
 ignore_without_reason = "allow"
 needless_pass_by_value = "allow"
