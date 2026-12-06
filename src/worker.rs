@@ -42,14 +42,7 @@ impl Worker {
     }
   }
 
-  /// Parse the contents of `vim.log`.
-  ///
-  /// 036.484  000.043  000.043: sourcing /path/to/plugin/file.vim
-  ///                   ^^^^^^^                    ^^^^^^
   pub fn parse(&self, content: &str) -> Result<HashMap<String, f64>> {
-    // In case the log contains windows-style path separators, they get replaced
-    // with unix-style path separators. This saves us from a more complicated regex
-    // pattern later on.
     let content = content.replace('\\', "/");
 
     if let Some(plugin_directory) = Self::plugin_directory(&content)? {
@@ -91,12 +84,6 @@ impl Worker {
     Err(error::Error::PluginDirectory)
   }
 
-  /// Grabs the plugin directory from the `vim.log` files contents.
-  ///
-  /// In order to get the plugin directory we simply need to
-  /// grab the most common directory that shows up in the
-  /// `vim.log` file that is not a subdirectory of a system plugin
-  /// directory e.g /usr or /usr/local.
   pub fn plugin_directory(content: &str) -> Result<Option<String>> {
     let re = RegexBuilder::new(
       r"^\d+.\d+\s+\d+.\d+\s+\d+.\d+: sourcing (.+?)/(?:[^/]+/)(?:autoload|ftdetect|plugin|syntax)/[^/]+",
@@ -121,12 +108,6 @@ impl Worker {
     )
   }
 
-  /// Execute `vim --startuptime` in a child process.
-  /// Upon executing this command a `vim.log` file should be parsed
-  /// and relevant data should be returned as a map.
-  ///
-  /// This will accumulate each value over all iterations and finally
-  /// return the map with average values.
   pub fn run(&self) -> Result<Vec<Plugin>> {
     let mut ret = HashMap::new();
 
