@@ -4,7 +4,7 @@ use {
   std::{fs, process::Command},
 };
 
-const REPO: &str = "terror/swab";
+const REPO: &str = "terror/vim-profiler";
 
 fn author(pr: u64) -> String {
   eprintln!("#{pr}");
