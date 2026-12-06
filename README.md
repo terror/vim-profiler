@@ -16,35 +16,69 @@ Here is a quick demo showcasing the main functionality of the program.
 
 ## Installation
 
-You can install `vim-profiler` with the rust package manager Cargo:
+`vim-profiler` should run on any system with `vim` or `nvim` installed,
+including Linux and MacOS.
+
+The easiest way to install it is by using
+[cargo](https://doc.rust-lang.org/cargo/index.html), the Rust package manager:
+
 ```bash
-$ cargo install vim-profiler
+cargo install vim-profiler
 ```
+
+Otherwise, see below for the complete package list:
+
+#### Cross-platform
+
+<table>
+  <thead>
+    <tr>
+      <th>Package Manager</th>
+      <th>Package</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href=https://www.rust-lang.org>Cargo</a></td>
+      <td><a href=https://crates.io/crates/vim-profiler>vim-profiler</a></td>
+      <td><code>cargo install vim-profiler</code></td>
+    </tr>
+    <tr>
+      <td><a href=https://brew.sh>Homebrew</a></td>
+      <td><a href=https://github.com/terror/homebrew-tap>terror/tap/vim-profiler</a></td>
+      <td><code>brew install terror/tap/vim-profiler</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Pre-built binaries
+
+Pre-built binaries for Linux, MacOS, and Windows can be found on
+[the releases page](https://github.com/terror/vim-profiler/releases).
 
 ## Usage
 
-```
-vim-profiler 0.0.4
-A vim profiling tool.
+Below is the output of `vp --help`:
 
-USAGE:
-    vp [FLAGS] [OPTIONS]
+```present cargo run -- --help
+A vim profiling tool
 
-FLAGS:
-    -h, --help       Prints help information
-    -r, --reverse    Display the plugin times in reverse order (fastest first)
-    -s, --sys        Show system plugins in the output
-    -V, --version    Prints version information
-    -v, --verbose    Add informative messages during program execution
+Usage: vp [OPTIONS]
 
-OPTIONS:
-    -c, --command   <command>      The command to run, e.g vim or neovim [default: vim]
-    -n, --count     <count>        The number of plugins to list in the output
-    -e, --export    <path>         Export the results to a CSV file
-    -f, --file      <file>         A file to open
-    -i, --iter      <iter>         The number of iterations
-    -p, --plot      <path>         Plot the data and save it to a SVG file
-    -x, --precision <precision>    Precision in the output
+Options:
+  -c, --command <COMMAND>      Command to run, e.g. vim or neovim [default: vim] [possible values: nvim, vim]
+  -n, --count <COUNT>          Number of plugins to list [default: 10]
+  -e, --export <EXPORT>        Export results to CSV file
+  -f, --file <FILE>            File to open
+  -i, --iter <ITER>            Number of iterations [default: 1]
+  -p, --plot <PLOT>            Plot results to SVG file
+  -x, --precision <PRECISION>  Number of decimal places to display [default: 2]
+  -r, --reverse                Display fastest plugins first
+  -s, --sys                    Include system plugins
+  -v, --verbose                Print informational messages
+  -h, --help                   Print help
+  -V, --version                Print version
 ```
 
 ## Exporting results
