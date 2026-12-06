@@ -59,7 +59,7 @@ impl Plugin {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, std::collections::HashMap};
 
   #[derive(Debug)]
   pub struct Fixture {
