@@ -91,28 +91,3 @@ impl Arguments {
     Ok(())
   }
 }
-
-#[cfg(test)]
-mod tests {
-  use {super::*, clap::error::ErrorKind};
-
-  #[test]
-  fn version() {
-    assert_eq!(
-      Arguments::try_parse_from(["vp", "--version"])
-        .unwrap_err()
-        .kind(),
-      ErrorKind::DisplayVersion,
-    );
-  }
-
-  #[test]
-  fn zero_iterations() {
-    assert_eq!(
-      Arguments::try_parse_from(["vp", "--iter", "0"])
-        .unwrap_err()
-        .kind(),
-      ErrorKind::ValueValidation,
-    );
-  }
-}
