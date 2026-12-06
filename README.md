@@ -8,11 +8,7 @@
 `vim-profiler` is a wrapper around the `(n)vim --startuptime` command, written in Rust. The binary is called
 `vp` and has only been tested on a Unix based system.
 
-## Demo
-
-Here is a quick demo showcasing the main functionality of the program.
-
-[![asciicast](https://asciinema.org/a/ec3DhuwvAAoXCTs7pLdBG8JI6.svg)](https://asciinema.org/a/ec3DhuwvAAoXCTs7pLdBG8JI6)
+<img width="740" alt="demo" src="screenshot.png" />
 
 ## Installation
 
