@@ -15,9 +15,9 @@ pub(crate) struct Arguments {
   #[arg(short, long)]
   /// A file to open
   file: Option<PathBuf>,
-  #[arg(short, long)]
+  #[arg(short, long, default_value_t = NonZeroU64::MIN)]
   /// The number of iterations.
-  iter: Option<i64>,
+  iter: NonZeroU64,
   #[arg(short, long)]
   /// Plot the data and save it to a SVG file
   plot: Option<PathBuf>,
@@ -46,7 +46,7 @@ impl Arguments {
     info!("Starting run ...");
 
     let plugins =
-      Worker::new(self.command, self.iter.unwrap_or(1), self.sys, self.file)
+      Worker::new(self.command, self.iter.get(), self.sys, self.file)
         .run()?
         .sort(self.reverse);
 
@@ -80,6 +80,16 @@ mod tests {
         .unwrap_err()
         .kind(),
       ErrorKind::DisplayVersion,
+    );
+  }
+
+  #[test]
+  fn zero_iterations() {
+    assert_eq!(
+      Arguments::try_parse_from(["vp", "--iter", "0"])
+        .unwrap_err()
+        .kind(),
+      ErrorKind::ValueValidation,
     );
   }
 }

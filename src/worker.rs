@@ -6,7 +6,7 @@ const SYSTEM_DIRECTORIES: [&str; 2] = ["/opt/homebrew", "/usr"];
 pub(crate) struct Worker {
   command: Command,
   file: Option<PathBuf>,
-  iter: i64,
+  iter: u64,
   sys: bool,
 }
 
@@ -30,7 +30,7 @@ impl Worker {
 
   pub fn new(
     command: Command,
-    iter: i64,
+    iter: u64,
     sys: bool,
     file: Option<PathBuf>,
   ) -> Self {
