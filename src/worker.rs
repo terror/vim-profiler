@@ -71,19 +71,16 @@ impl Worker {
       }
 
       if self.sys {
-        for dir in &["/usr", "/usr/local"] {
-          let re = RegexBuilder::new(&format!(
-            r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing {dir}/.+/([^/]+.vim)\n",
-          ))
-          .multi_line(true)
-          .build()?;
+        let re = RegexBuilder::new(
+          r"^\d+.\d+\s+\d+.\d+\s+(\d+.\d+): sourcing /usr/.+/([^/]+.vim)\n",
+        )
+        .multi_line(true)
+        .build()?;
 
-          for capture in re.captures_iter(&content) {
-            if let (Some(time), Some(plugin)) = (capture.get(1), capture.get(2))
-            {
-              *plugins.entry(plugin.as_str().to_owned()).or_insert(0.0) +=
-                time.as_str().parse::<f64>()?;
-            }
+        for capture in re.captures_iter(&content) {
+          if let (Some(time), Some(plugin)) = (capture.get(1), capture.get(2)) {
+            *plugins.entry(plugin.as_str().to_owned()).or_insert(0.0) +=
+              time.as_str().parse::<f64>()?;
           }
         }
       }
@@ -237,6 +234,19 @@ mod tests {
         "000.000  000.000  000.001: sourcing /foo+bar/baz/plugin/qux.vim"
       )?,
       HashMap::from([("baz".into(), 0.001)]),
+    );
+
+    Ok(())
+  }
+
+  #[test]
+  fn parse_system_plugins() -> Result<()> {
+    assert_eq!(
+      Worker::new(Command::Vim, 1, true, None).parse(concat!(
+        "000.000  000.000  000.001: sourcing /foo/bar/plugin/baz.vim\n",
+        "000.000  000.000  000.002: sourcing /usr/local/share/vim/plugin/qux.vim\n",
+      ))?,
+      HashMap::from([("bar".into(), 0.001), ("qux.vim".into(), 0.002)]),
     );
 
     Ok(())
