@@ -4,12 +4,21 @@ on:
   push:
     tags:
     - '*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        type: string
 
 defaults:
   run:
     shell: bash
 
+permissions:
+  contents: write
+
 env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   RUSTFLAGS: --deny warnings
 
 jobs:
@@ -23,7 +32,7 @@ jobs:
     - name: Prerelease Check
       id: prerelease
       run: |
-        if [[ ${{ github.ref_name }} =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+        if [[ $RELEASE_TAG =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
           echo value=false >> "$GITHUB_OUTPUT"
         else
           echo value=true >> "$GITHUB_OUTPUT"
@@ -31,6 +40,7 @@ jobs:
 
   package:
     strategy:
+      fail-fast: false
       matrix:
         target:
         - aarch64-apple-darwin
@@ -38,13 +48,13 @@ jobs:
         - arm-unknown-linux-musleabihf
         - armv7-unknown-linux-musleabihf
         - x86_64-apple-darwin
-        - x86_64-pc-windows-msvc
-        - aarch64-pc-windows-msvc
         - x86_64-unknown-linux-musl
         - x86_64-unknown-linux-gnu
         - aarch64-unknown-linux-gnu
         - arm-unknown-linux-gnueabihf
         - armv7-unknown-linux-gnueabihf
+        - x86_64-pc-windows-msvc
+        - aarch64-pc-windows-msvc
         include:
         - target: aarch64-apple-darwin
           os: macos-latest
@@ -60,20 +70,15 @@ jobs:
           target_rustflags: '--codegen linker=arm-linux-gnueabihf-gcc'
         - target: arm-unknown-linux-gnueabihf
           os: ubuntu-latest
-          target_rustflags: '--codegen linker=arm-linux-gnueabihf-gcc'
+          target_rustflags: '--codegen linker=arm-linux-gnueabihf-gcc --codegen relocation-model=static'
         - target: armv7-unknown-linux-musleabihf
           os: ubuntu-latest
           target_rustflags: '--codegen linker=arm-linux-gnueabihf-gcc'
         - target: armv7-unknown-linux-gnueabihf
           os: ubuntu-latest
-          target_rustflags: '--codegen linker=arm-linux-gnueabihf-gcc'
+          target_rustflags: '--codegen linker=arm-linux-gnueabihf-gcc --codegen relocation-model=static'
         - target: x86_64-apple-darwin
           os: macos-latest
-          target_rustflags: ''
-        - target: x86_64-pc-windows-msvc
-          os: windows-latest
-        - target: aarch64-pc-windows-msvc
-          os: windows-latest
           target_rustflags: ''
         - target: x86_64-unknown-linux-musl
           os: ubuntu-latest
@@ -81,13 +86,21 @@ jobs:
         - target: x86_64-unknown-linux-gnu
           os: ubuntu-latest
           target_rustflags: ''
+        - target: x86_64-pc-windows-msvc
+          os: windows-latest
+          target_rustflags: ''
+        - target: aarch64-pc-windows-msvc
+          os: windows-latest
+          target_rustflags: ''
 
     runs-on: ${{matrix.os}}
 
     needs: prerelease
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
+      with:
+        ref: refs/tags/${{ env.RELEASE_TAG }}
 
     - name: Install AArch64 Toolchain
       if: ${{ matrix.target == 'aarch64-unknown-linux-musl' || matrix.target == 'aarch64-unknown-linux-gnu' }}
@@ -132,33 +145,28 @@ jobs:
       id: package
       env:
         TARGET: ${{ matrix.target }}
-        REF: ${{ github.ref }}
+        REF: refs/tags/${{ env.RELEASE_TAG }}
         OS: ${{ matrix.os }}
         TARGET_RUSTFLAGS: ${{ matrix.target_rustflags }}
       run: ./bin/package
       shell: bash
 
+    - name: Extract Release Notes
+      run: |
+        awk -v ver="$RELEASE_TAG" '
+          $0 ~ "^## \\["ver"\\]" { flag=1; next }
+          flag && /^## \[/ { exit }
+          flag { print }
+        ' CHANGELOG.md > RELEASE_NOTES.md
+
     - name: Publish Archive
-      uses: softprops/action-gh-release@v2.2.1
-      if: ${{ startsWith(github.ref, 'refs/tags/') }}
+      uses: softprops/action-gh-release@v3.0.3
       with:
         draft: false
         files: ${{ steps.package.outputs.archive }}
+        body_path: RELEASE_NOTES.md
         prerelease: ${{ needs.prerelease.outputs.value }}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Publish Changelog
-      uses: softprops/action-gh-release@v2.2.1
-      if: >-
-        ${{
-          startsWith(github.ref, 'refs/tags/')
-          && matrix.target == 'x86_64-unknown-linux-musl'
-        }}
-      with:
-        draft: false
-        files: CHANGELOG.md
-        prerelease: ${{ needs.prerelease.outputs.value }}
+        tag_name: ${{ env.RELEASE_TAG }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -176,9 +184,9 @@ jobs:
       run: >-
         gh release download
         --repo terror/vim-profiler
-        --pattern '*'
+        --pattern 'vim-profiler-*'
         --dir release
-        ${{ github.ref_name }}
+        "$RELEASE_TAG"
 
     - name: Create Checksums
       run: |
@@ -186,10 +194,11 @@ jobs:
         shasum -a 256 ./* > ../SHA256SUMS
 
     - name: Publish Checksums
-      uses: softprops/action-gh-release@v2.2.1
+      uses: softprops/action-gh-release@v3.0.3
       with:
         draft: false
         files: SHA256SUMS
         prerelease: ${{ needs.prerelease.outputs.value }}
+        tag_name: ${{ env.RELEASE_TAG }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
