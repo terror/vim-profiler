@@ -13,7 +13,7 @@ use {
   plugins::Plugins,
   printer::Printer,
   regex::RegexBuilder,
-  snafu::{ensure, ResultExt, Snafu},
+  snafu::{ResultExt, Snafu, ensure},
   std::{
     collections::HashMap,
     convert::TryFrom,

@@ -96,6 +96,76 @@ mod tests {
     }
   }
 
+  #[test]
+  fn average() {
+    let (plugins, res) = setup();
+
+    for fixture in res {
+      assert!(approx_eq!(
+        f64,
+        plugins[&fixture.key].average(),
+        fixture.average,
+        ulps = 2
+      ));
+    }
+  }
+
+  #[test]
+  fn deviation() {
+    let (plugins, res) = setup();
+
+    for fixture in res {
+      assert!(approx_eq!(
+        f64,
+        plugins[&fixture.key].deviation(),
+        fixture.deviation,
+        ulps = 2
+      ));
+    }
+  }
+
+  #[test]
+  fn max() {
+    let (plugins, res) = setup();
+
+    for fixture in res {
+      assert!(approx_eq!(
+        f64,
+        plugins[&fixture.key].max(),
+        fixture.max,
+        ulps = 2
+      ));
+    }
+  }
+
+  #[test]
+  fn median() {
+    let (plugins, res) = setup();
+
+    for fixture in res {
+      assert!(approx_eq!(
+        f64,
+        plugins[&fixture.key].median(),
+        fixture.median,
+        ulps = 2
+      ));
+    }
+  }
+
+  #[test]
+  fn min() {
+    let (plugins, res) = setup();
+
+    for fixture in res {
+      assert!(approx_eq!(
+        f64,
+        plugins[&fixture.key].min(),
+        fixture.min,
+        ulps = 2
+      ));
+    }
+  }
+
   fn setup() -> (HashMap<String, Plugin>, Vec<Fixture>) {
     let mut plugins: HashMap<String, Plugin> = HashMap::new();
 
@@ -143,75 +213,5 @@ mod tests {
     }
 
     (plugins, res)
-  }
-
-  #[test]
-  fn average() {
-    let (plugins, res) = setup();
-
-    for fixture in res {
-      assert!(approx_eq!(
-        f64,
-        plugins[&fixture.key].average(),
-        fixture.average,
-        ulps = 2
-      ));
-    }
-  }
-
-  #[test]
-  fn median() {
-    let (plugins, res) = setup();
-
-    for fixture in res {
-      assert!(approx_eq!(
-        f64,
-        plugins[&fixture.key].median(),
-        fixture.median,
-        ulps = 2
-      ));
-    }
-  }
-
-  #[test]
-  fn deviation() {
-    let (plugins, res) = setup();
-
-    for fixture in res {
-      assert!(approx_eq!(
-        f64,
-        plugins[&fixture.key].deviation(),
-        fixture.deviation,
-        ulps = 2
-      ));
-    }
-  }
-
-  #[test]
-  fn max() {
-    let (plugins, res) = setup();
-
-    for fixture in res {
-      assert!(approx_eq!(
-        f64,
-        plugins[&fixture.key].max(),
-        fixture.max,
-        ulps = 2
-      ));
-    }
-  }
-
-  #[test]
-  fn min() {
-    let (plugins, res) = setup();
-
-    for fixture in res {
-      assert!(approx_eq!(
-        f64,
-        plugins[&fixture.key].min(),
-        fixture.min,
-        ulps = 2
-      ));
-    }
   }
 }

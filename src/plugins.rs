@@ -52,6 +52,24 @@ impl Plugins for Vec<Plugin> {
 mod tests {
   use super::*;
 
+  #[test]
+  fn len_largest() {
+    let plugins = setup();
+    assert_eq!(plugins.len_largest(), 12_usize);
+  }
+
+  #[test]
+  fn max() {
+    let plugins = setup();
+    assert!(approx_eq!(f64, plugins.max(), 8.0, ulps = 2));
+  }
+
+  #[test]
+  fn min() {
+    let plugins = setup();
+    assert!(approx_eq!(f64, plugins.min(), 4.75, ulps = 2));
+  }
+
   fn setup() -> Vec<Plugin> {
     [
       (String::from("vim-rooter"), vec![2.0, 5.2, 9.2, 10.5]),
@@ -94,23 +112,5 @@ mod tests {
     for (i, plugin) in plugins.sort(true).iter().enumerate() {
       assert_eq!(plugin.name, order[i]);
     }
-  }
-
-  #[test]
-  fn max() {
-    let plugins = setup();
-    assert!(approx_eq!(f64, plugins.max(), 8.0, ulps = 2));
-  }
-
-  #[test]
-  fn min() {
-    let plugins = setup();
-    assert!(approx_eq!(f64, plugins.min(), 4.75, ulps = 2));
-  }
-
-  #[test]
-  fn len_largest() {
-    let plugins = setup();
-    assert_eq!(plugins.len_largest(), 12_usize);
   }
 }

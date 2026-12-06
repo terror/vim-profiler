@@ -104,13 +104,12 @@ impl Worker {
 
     let mut counts = HashMap::new();
     for capture in re.captures_iter(content) {
-      if let Some(directory) = capture.get(1) {
-        if !SYSTEM_DIRECTORIES
+      if let Some(directory) = capture.get(1)
+        && !SYSTEM_DIRECTORIES
           .iter()
           .any(|system| directory.as_str().starts_with(system))
-        {
-          *counts.entry(directory.as_str()).or_insert(0) += 1;
-        }
+      {
+        *counts.entry(directory.as_str()).or_insert(0) += 1;
       }
     }
 
@@ -196,31 +195,6 @@ mod tests {
   }
 
   #[test]
-  fn plugin_directory() -> Result<()> {
-    let content = r"
-      042.203  011.313  010.704: sourcing /usr/local/Cellar/neovim/0.5.0/share/nvim/runtime/filetype.vim
-      065.646  001.389  000.393: sourcing /usr/local/Cellar/neovim/0.5.0/share/nvim/runtime/syntax/syntax.vim
-      038.356  000.029  000.029: sourcing /Users/.vim/plugged/vim-prettier/ftdetect/graphql.vim
-      039.955  000.028  000.028: sourcing /Users/.vim/plugged/vim-polyglot/ftdetect/polyglot.vim
-      040.327  000.058  000.058: sourcing /Users/.vim/plugged/vim-markdown/ftdetect/markdown.vim
-      040.530  000.048  000.048: sourcing /Users/.vim/plugged/rust.vim/ftdetect/rust.vim
-    ";
-
-    assert_eq!(
-      Worker::plugin_directory(&dedent(content))?.unwrap(),
-      "/Users/.vim/plugged"
-    );
-
-    Ok(())
-  }
-
-  #[test]
-  fn plugin_directory_empty_content() -> Result<()> {
-    assert!(Worker::plugin_directory("")?.is_none());
-    Ok(())
-  }
-
-  #[test]
   fn parse() -> Result<()> {
     let content = r"
       038.356  000.029  000.029: sourcing /Users/.vim/plugged/vim-prettier/ftdetect/graphql.vim
@@ -259,13 +233,18 @@ mod tests {
   }
 
   #[test]
-  fn parse_system_plugins() -> Result<()> {
+  fn parse_homebrew() -> Result<()> {
     assert_eq!(
       Worker::new(Command::Vim, 1, true, None).parse(concat!(
-        "000.000  000.000  000.001: sourcing /foo/bar/plugin/baz.vim\n",
-        "000.000  000.000  000.002: sourcing /usr/local/share/vim/plugin/qux.vim\n",
+        "000.000  000.000  000.001: sourcing /opt/homebrew/share/nvim/runtime/plugin/foo.vim\n",
+        "000.000  000.000  000.002: sourcing /opt/homebrew/share/nvim/runtime/plugin/bar.vim\n",
+        "000.000  000.000  000.003: sourcing /baz/qux/plugin/quux.vim\n",
       ))?,
-      HashMap::from([("bar".into(), 0.001), ("qux.vim".into(), 0.002)]),
+      HashMap::from([
+        ("bar.vim".into(), 0.002),
+        ("foo.vim".into(), 0.001),
+        ("qux".into(), 0.003),
+      ]),
     );
 
     Ok(())
@@ -290,20 +269,40 @@ mod tests {
   }
 
   #[test]
-  fn parse_homebrew() -> Result<()> {
+  fn parse_system_plugins() -> Result<()> {
     assert_eq!(
       Worker::new(Command::Vim, 1, true, None).parse(concat!(
-        "000.000  000.000  000.001: sourcing /opt/homebrew/share/nvim/runtime/plugin/foo.vim\n",
-        "000.000  000.000  000.002: sourcing /opt/homebrew/share/nvim/runtime/plugin/bar.vim\n",
-        "000.000  000.000  000.003: sourcing /baz/qux/plugin/quux.vim\n",
+        "000.000  000.000  000.001: sourcing /foo/bar/plugin/baz.vim\n",
+        "000.000  000.000  000.002: sourcing /usr/local/share/vim/plugin/qux.vim\n",
       ))?,
-      HashMap::from([
-        ("bar.vim".into(), 0.002),
-        ("foo.vim".into(), 0.001),
-        ("qux".into(), 0.003),
-      ]),
+      HashMap::from([("bar".into(), 0.001), ("qux.vim".into(), 0.002)]),
     );
 
+    Ok(())
+  }
+
+  #[test]
+  fn plugin_directory() -> Result<()> {
+    let content = r"
+      042.203  011.313  010.704: sourcing /usr/local/Cellar/neovim/0.5.0/share/nvim/runtime/filetype.vim
+      065.646  001.389  000.393: sourcing /usr/local/Cellar/neovim/0.5.0/share/nvim/runtime/syntax/syntax.vim
+      038.356  000.029  000.029: sourcing /Users/.vim/plugged/vim-prettier/ftdetect/graphql.vim
+      039.955  000.028  000.028: sourcing /Users/.vim/plugged/vim-polyglot/ftdetect/polyglot.vim
+      040.327  000.058  000.058: sourcing /Users/.vim/plugged/vim-markdown/ftdetect/markdown.vim
+      040.530  000.048  000.048: sourcing /Users/.vim/plugged/rust.vim/ftdetect/rust.vim
+    ";
+
+    assert_eq!(
+      Worker::plugin_directory(&dedent(content))?.unwrap(),
+      "/Users/.vim/plugged"
+    );
+
+    Ok(())
+  }
+
+  #[test]
+  fn plugin_directory_empty_content() -> Result<()> {
+    assert!(Worker::plugin_directory("")?.is_none());
     Ok(())
   }
 }
