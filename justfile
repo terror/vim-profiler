@@ -46,6 +46,14 @@ install:
 install-dev-deps:
   cargo install cargo-watch
 
+[group: 'release']
+publish:
+  ./bin/publish
+
+[group: 'release']
+readme:
+  present --in-place README.md
+
 [group: 'dev']
 run *args:
   cargo run {{ args }}
@@ -53,6 +61,13 @@ run *args:
 [group: 'test']
 test:
   cargo test
+
+[group: 'test']
+test-release-workflow:
+  -git tag -d test-release
+  -git push origin :test-release
+  git tag test-release
+  git push origin test-release
 
 [group: 'release']
 update-changelog:
