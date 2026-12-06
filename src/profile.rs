@@ -56,10 +56,7 @@ impl Profile {
     let max = averages.fold(f64::NEG_INFINITY, f64::max);
 
     let x = ScaleLinear::new()
-      .set_domain(vec![
-        (min - 0.05).to_f32().unwrap_or_default(),
-        (max + 1.0).to_f32().unwrap_or_default(),
-      ])
+      .set_domain(vec![Self::to_f32(min - 0.05), Self::to_f32(max + 1.0)])
       .set_range(vec![0, width - left - right]);
 
     let y = ScaleBand::new()
@@ -79,12 +76,7 @@ impl Profile {
         &self
           .plugins
           .iter()
-          .map(|plugin| {
-            (
-              plugin.name.clone(),
-              plugin.average().to_f32().unwrap_or_default(),
-            )
-          })
+          .map(|plugin| (plugin.name.clone(), Self::to_f32(plugin.average())))
           .collect::<Vec<(String, f32)>>(),
       )
       .unwrap();
@@ -121,6 +113,11 @@ impl Profile {
         ordering.reverse()
       }
     });
+  }
+
+  #[allow(clippy::cast_possible_truncation)]
+  fn to_f32(value: f64) -> f32 {
+    value as f32
   }
 }
 

@@ -6,7 +6,6 @@ use {
   editor::Editor,
   error::Error,
   log::{LevelFilter, info},
-  num_traits::cast::ToPrimitive,
   plugin::Plugin,
   profile::Profile,
   profiler::Profiler,
@@ -25,7 +24,7 @@ use {
 };
 
 #[cfg(test)]
-use {float_cmp::approx_eq, indoc::indoc};
+use indoc::indoc;
 
 mod arguments;
 mod editor;
