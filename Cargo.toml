@@ -1,6 +1,6 @@
 [package]
 name = "vim-profiler"
-version = "0.0.4"
+version = "0.1.0"
 description = "A vim profiling tool"
 authors = ["Liam <liam@scalzulli.com>"]
 edition = "2024"
@@ -8,6 +8,13 @@ license = "CC0-1.0"
 repository = "https://github.com/terror/vim-profiler"
 categories = ["command-line-utilities"]
 keywords = ["command-line", "profiling", "vim", "utility"]
+
+include = [
+  "/LICENSE",
+  "/README.md",
+  "/src/",
+  "/tests/",
+]
 resolver = "2"
 
 [[bin]]
