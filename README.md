@@ -1,9 +1,10 @@
 ## vim-profiler 🕒
 
-[![CI](https://github.com/terror/vim-profiler/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/terror/vim-profiler/actions/workflows/ci.yaml)
-[![codecov](https://codecov.io/github/terror/vim-profiler/graph/badge.svg?token=5BJLERWSY1)](https://codecov.io/github/terror/vim-profiler)
-[![crates.io](https://shields.io/crates/v/vim-profiler.svg)](https://crates.io/crates/vim-profiler)
-[![dependency status](https://deps.rs/repo/github/terror/vim-profiler/status.svg)](https://deps.rs/repo/github/terror/vim-profiler)
+[![release](https://img.shields.io/github/release/terror/vim-profiler.svg?label=release&style=flat&labelColor=1d1d1d&color=424242&logo=github)](https://github.com/terror/vim-profiler/releases/latest)
+[![crates.io](https://img.shields.io/crates/v/vim-profiler.svg?style=flat&labelColor=1d1d1d&color=424242&logo=rust)](https://crates.io/crates/vim-profiler)
+[![build](https://img.shields.io/github/actions/workflow/status/terror/vim-profiler/ci.yaml?branch=master&style=flat&labelColor=1d1d1d&color=424242&logo=GitHub%20Actions&logoColor=white&label=build)](https://github.com/terror/vim-profiler/actions/workflows/ci.yaml)
+[![codecov](https://img.shields.io/codecov/c/gh/terror/vim-profiler?style=flat&labelColor=1d1d1d&color=424242&logo=Codecov&logoColor=white)](https://codecov.io/gh/terror/vim-profiler)
+[![downloads](https://img.shields.io/github/downloads/terror/vim-profiler/total.svg?style=flat&labelColor=1d1d1d&color=424242)](https://github.com/terror/vim-profiler/releases)
 
 `vim-profiler` is a wrapper around the `(n)vim --startuptime` command, written in Rust. The binary is called
 `vp` and has only been tested on a Unix based system.
